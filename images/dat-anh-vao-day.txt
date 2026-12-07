@@ -1,0 +1,2 @@
+Bỏ ảnh cưới vào thư mục này (hero.jpg, anh1.jpg ... anh10.jpg, chure.jpg, codau.jpg, savedate.jpg, timeline.jpg, qr-chure.jpg, qr-codau.jpg, cover.jpg).
+Xem chi tiết trong README.md
