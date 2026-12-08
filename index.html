@@ -1913,17 +1913,24 @@ tick(); setInterval(tick, 1000);
 
 // nhạc
 const audio = $("#bgm"); audio.src = C.music;
+let wantMusic = false;
+function syncFab(){ $("#fabMusic").classList.toggle("on", !audio.paused); }
+function tryPlay(){ const pr = audio.play(); if(pr && pr.catch) pr.catch(() => {}); }
 function setMusic(on){
-  if(on){
-    try{ audio.volume = 0; }catch(e){}
-    audio.play().then(() => {
-      $("#fabMusic").classList.add("on");
-      const t0 = performance.now(), fade = t => { const k = Math.min(1, (t - t0) / 2500); try{ audio.volume = k * .9; }catch(e){} if(k < 1 && !audio.paused) requestAnimationFrame(fade); };
-      requestAnimationFrame(fade);
-    }).catch(() => {});
-  }
-  else { audio.pause(); $("#fabMusic").classList.remove("on"); }
+  wantMusic = on;
+  if(on){ try{ audio.volume = .9; }catch(e){} tryPlay(); }
+  else audio.pause();
+  syncFab();
 }
+audio.addEventListener("play", syncFab);
+audio.addEventListener("playing", syncFab);
+audio.addEventListener("pause", syncFab);
+audio.addEventListener("ended", () => { if(wantMusic){ audio.currentTime = 0; tryPlay(); } });
+audio.addEventListener("error", () => { if(wantMusic) setTimeout(() => { audio.load(); tryPlay(); }, 800); });
+document.addEventListener("visibilitychange", () => { if(!document.hidden && wantMusic && audio.paused) tryPlay(); });
+["touchend","click"].forEach(ev => document.addEventListener(ev, e => {
+  if(wantMusic && audio.paused && !e.target.closest("#fabMusic")) tryPlay();
+}, {passive:true}));
 $("#fabMusic").onclick = () => setMusic(audio.paused);
 
 // mở thiệp
