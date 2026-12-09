@@ -1645,7 +1645,7 @@ const CONFIG = {
 
   // Tự động cuộn sau khi mở thiệp
   autoScroll: true,       // false = tắt
-  scrollSpeed: 45,        // tốc độ (pixel/giây), càng lớn càng nhanh
+  scrollSpeed: 70,        // tốc độ (pixel/giây), càng lớn càng nhanh
   resumeAfter: 4,         // khách tự vuốt thì dừng, để yên bao nhiêu giây thì chạy tiếp
                           // file nhạc đặt cạnh index.html
 
@@ -2143,11 +2143,18 @@ document.body.classList.toggle("emboss", C.emboss !== false);
 
 // ảnh vén màn: kiểm tra vị trí khi cuộn (phần đang bị che không được trình duyệt tính là "nhìn thấy")
 (() => { let tick = false;
-  const run = () => { const lim = innerHeight * .9; document.querySelectorAll(".unveil:not(.in)").forEach(el => { if(el.getBoundingClientRect().top < lim) el.classList.add("in"); }); tick = false; };
+  const run = () => { const vh = innerHeight, lim = vh * .9, end = vh + scrollY >= document.documentElement.scrollHeight - 40; document.querySelectorAll(".unveil").forEach(el => { const t = el.getBoundingClientRect().top;
+      if(end || t < lim) el.classList.add("in"); else if(t > vh * .97) el.classList.remove("in"); }); tick = false; };
   addEventListener("scroll", () => { if(!tick){ tick = true; requestAnimationFrame(run); } }, {passive:true}); setTimeout(run, 300); })();
 
 // hiệu ứng khi cuộn
-const io = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }), {threshold:.15});
+const io = new IntersectionObserver(es => es.forEach(e => {
+  const el = e.target;
+  if(e.intersectionRatio >= .15) el.classList.add("in");
+  else if(e.intersectionRatio < .04 && e.boundingClientRect.top > 0) el.classList.remove("in");   // cuộn ngược lên: tua ngược hiệu ứng
+}), {threshold:[0, .04, .15]});
+// cuối trang: phần tử không đủ chỗ để lộ 15% thì cho hiện luôn
+addEventListener("scroll", () => { if(innerHeight + scrollY >= document.documentElement.scrollHeight - 40) document.querySelectorAll(".rv:not(.in), .rv-sec:not(.in)").forEach(el => el.classList.add("in")); }, {passive:true});
 document.querySelectorAll(".rv, .rv-sec").forEach(el => io.observe(el));
 
 // quà cưới
